@@ -1,0 +1,63 @@
+name: Reusable Build
+
+on:
+  workflow_call:
+    inputs:
+      app-name:
+        required: true
+        type: string
+      app-path:
+        required: true
+        type: string
+      node-version:
+        required: false
+        type: string
+        default: "20"
+      go-version:
+        required: false
+        type: string
+        default: "1.23"
+      python-version:
+        required: false
+        type: string
+        default: "3.12"
+    secrets:
+      VERCEL_TOKEN:
+        required: false
+      VERCEL_ORG_ID:
+        required: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        if: ${{ inputs.node-version != '' }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ inputs.node-version }}
+
+      - name: Setup Go
+        if: ${{ inputs.go-version != '' }}
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ inputs.go-version }}
+
+      - name: Setup Python
+        if: ${{ inputs.python-version != '' }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ inputs.python-version }}
+
+      - name: Lint & Test
+        run: |
+          echo "Running lint and test for ${{ inputs.app-name }}"
+          # Override per app in caller workflow
+
+      - name: Build Artifacts
+        run: |
+          echo "Building ${{ inputs.app-name }} from ${{ inputs.app-path }}"
+          # Override per app in caller workflow

@@ -1,0 +1,45 @@
+name: Reusable Release
+
+on:
+  workflow_call:
+    inputs:
+      app-name:
+        required: true
+        type: string
+      tag-prefix:
+        required: false
+        type: string
+        default: "v"
+    secrets:
+      APPLE_CERT:
+        required: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Generate Changelog
+        id: changelog
+        run: |
+          echo "Generating changelog for ${{ inputs.app-name }}"
+
+      - name: Build Release Binaries
+        run: |
+          echo "Building release binaries for ${{ inputs.app-name }}"
+
+      - name: Sign macOS Binaries
+        if: ${{ secrets.APPLE_CERT != '' }}
+        run: |
+          echo "Signing macOS binaries with Apple cert"
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            ./dist/*
